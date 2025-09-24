@@ -1,7 +1,7 @@
 const employees = [
   {
     id: 1,
-    name: "John",
+    name: "Ramaiah",
     personNo: "P001",
     salary: 40000,
     tax: 2000,
@@ -10,7 +10,7 @@ const employees = [
   },
   {
     id: 2,
-    name: "Alice",
+    name: "Nandan",
     personNo: "P002",
     salary: 50000,
     tax: 2500,
@@ -19,7 +19,7 @@ const employees = [
   },
   {
     id: 3,
-    name: "Ravi",
+    name: "Laxmi",
     personNo: "P003",
     salary: 45000,
     tax: 2200,
