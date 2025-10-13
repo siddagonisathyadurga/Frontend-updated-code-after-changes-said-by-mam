@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Optional: your global styles */
+body {
+  @apply m-0 font-sans;
+}
+
+code {
+  @apply font-mono;
+}
