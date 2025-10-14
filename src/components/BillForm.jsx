@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import React, { useState, useEffect } from "react";
 import employeesData from "../data";
 
@@ -133,85 +132,22 @@ function BillForm() {
         Employee Table
       </h2>
       <div style={formGroupStyle}>
-=======
-import React, { useState } from "react";
-
-function BillForm({ employees, onCreate }) {
-  const [billNo, setBillNo] = useState("");
-  const [billDate, setBillDate] = useState("");
-  const [selectedEmployees, setSelectedEmployees] = useState([]);
-
-  const handleCheckboxChange = (emp) => {
-    if (selectedEmployees.includes(emp)) {
-      setSelectedEmployees(selectedEmployees.filter((e) => e !== emp));
-    } else {
-      setSelectedEmployees([...selectedEmployees, emp]);
-    }
-  };
-
-  const handleSubmit = () => {
-    if (!billNo || !billDate || selectedEmployees.length === 0) {
-      alert("Please fill bill number, date, and select employees");
-      return;
-    }
-
-    const bill = {
-      billNo,
-      billDate,
-      employees: selectedEmployees.map((emp) => ({
-        ...emp,
-        finalAmount: emp.salary + emp.medical + emp.insurance,
-      })),
-    };
-
-    onCreate(bill);
-    // Reset form
-    setBillNo("");
-    setBillDate("");
-    setSelectedEmployees([]);
-  };
-
-  const thStyle = {
-    border: "1px solid #ccc",
-    padding: "8px",
-    backgroundColor: "#f8f8f8",
-    textAlign: "center",
-  };
-  const tdStyle = {
-    border: "1px solid #ccc",
-    padding: "8px",
-    textAlign: "center",
-  };
-
-  return (
-    <div style={{ marginTop: "20px" }}>
-      <h2>Create Bill</h2>
-      <div style={{ marginBottom: "10px" }}>
->>>>>>> ad5f35cd67fbd7fddfc65bf322baf797d0500a24
         <label>
           Bill No:
           <input
             type="text"
             value={billNo}
-<<<<<<< HEAD
             onChange={handleBillNoChange}
             style={inputStyle}
             placeholder="Max 6 digits"
           />
         </label>
         <label>
-=======
-            onChange={(e) => setBillNo(e.target.value)}
-          />
-        </label>
-        <label style={{ marginLeft: "20px" }}>
->>>>>>> ad5f35cd67fbd7fddfc65bf322baf797d0500a24
           Bill Date:
           <input
             type="date"
             value={billDate}
             onChange={(e) => setBillDate(e.target.value)}
-<<<<<<< HEAD
             style={inputStyle}
           />
         </label>
@@ -227,13 +163,6 @@ function BillForm({ employees, onCreate }) {
           boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
         }}
       >
-=======
-          />
-        </label>
-      </div>
-
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
->>>>>>> ad5f35cd67fbd7fddfc65bf322baf797d0500a24
         <thead>
           <tr>
             <th style={thStyle}>Select</th>
@@ -248,7 +177,6 @@ function BillForm({ employees, onCreate }) {
         <tbody>
           {employees.map((emp) => {
             const finalAmount = emp.salary + emp.medical + emp.insurance;
-<<<<<<< HEAD
             const isInBill = isEmployeeInBill(emp.personNo);
             const isSelected = selectedEmployees.includes(emp.personNo);
 
@@ -267,20 +195,10 @@ function BillForm({ employees, onCreate }) {
                     checked={isSelected || isInBill}
                     disabled={isInBill}
                     onChange={() => handleCheckbox(emp.personNo)}
-=======
-            return (
-              <tr key={emp.personNo}>
-                <td style={tdStyle}>
-                  <input
-                    type="checkbox"
-                    checked={selectedEmployees.includes(emp)}
-                    onChange={() => handleCheckboxChange(emp)}
->>>>>>> ad5f35cd67fbd7fddfc65bf322baf797d0500a24
                   />
                 </td>
                 <td style={tdStyle}>{emp.personNo}</td>
                 <td style={tdStyle}>{emp.name}</td>
-<<<<<<< HEAD
                 <td style={{ ...tdStyle, textAlign: "right" }}>{emp.salary}</td>
                 <td style={{ ...tdStyle, textAlign: "right" }}>
                   {emp.medical}
@@ -298,17 +216,10 @@ function BillForm({ employees, onCreate }) {
                 >
                   {finalAmount}
                 </td>
-=======
-                <td style={tdStyle}>{emp.salary}</td>
-                <td style={tdStyle}>{emp.medical}</td>
-                <td style={tdStyle}>{emp.insurance}</td>
-                <td style={tdStyle}>{finalAmount}</td>
->>>>>>> ad5f35cd67fbd7fddfc65bf322baf797d0500a24
               </tr>
             );
           })}
         </tbody>
-<<<<<<< HEAD
         {/* NEW TOTAL ROW */}
         <tfoot>
           <tr>
@@ -327,23 +238,6 @@ function BillForm({ employees, onCreate }) {
           </tr>
         </tfoot>
       </table>
-=======
-      </table>
-
-      <button
-        style={{
-          marginTop: "10px",
-          padding: "6px 12px",
-          backgroundColor: "#1890ff",
-          color: "#fff",
-          border: "none",
-          cursor: "pointer",
-        }}
-        onClick={handleSubmit}
-      >
-        Create Bill
-      </button>
->>>>>>> ad5f35cd67fbd7fddfc65bf322baf797d0500a24
     </div>
   );
 }

@@ -1,6 +1,15 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 
-function DVForm({ dvDetails, goBack }) {
+function DVForm({ goBack }) {
+  // NOTE: Assuming 'dvs' are stored under 'dvDetails' key based on SanctionPage.jsx
+  const [dvs, setDvs] = useState([]);
+
+  useEffect(() => {
+    // Corrected key to match SanctionPage's storage key
+    const stored = JSON.parse(localStorage.getItem("dvDetails")) || [];
+    setDvs(stored);
+  }, []);
+
   const thClass =
     "border border-gray-300 p-3 bg-green-100 text-center font-semibold text-gray-700";
   const tdClass = "border border-gray-300 p-2 text-center";
@@ -10,11 +19,10 @@ function DVForm({ dvDetails, goBack }) {
       <h2 className="text-3xl font-bold mb-6 text-green-700">
         Disbursement Voucher Details
       </h2>
-
-      {dvDetails.length === 0 ? (
+      {dvs.length === 0 ? (
         <p className="text-lg text-gray-500">No DV details available.</p>
       ) : (
-        dvDetails.map((bill, index) => (
+        dvs.map((bill, index) => (
           <div
             key={index}
             className="mb-8 p-4 border border-green-300 rounded-lg bg-green-50"
@@ -48,7 +56,9 @@ function DVForm({ dvDetails, goBack }) {
                       <td className={tdClass}>{emp.name}</td>
                       <td className={tdClass + " text-right"}>{emp.salary}</td>
                       <td className={tdClass + " text-right"}>{emp.medical}</td>
-                      <td className={tdClass + " text-right"}>{emp.insurance}</td>
+                      <td className={tdClass + " text-right"}>
+                        {emp.insurance}
+                      </td>
                       <td
                         className={
                           tdClass + " text-right font-bold text-green-900"
@@ -64,7 +74,6 @@ function DVForm({ dvDetails, goBack }) {
           </div>
         ))
       )}
-
       <button
         onClick={goBack}
         className="mt-6 bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors"
