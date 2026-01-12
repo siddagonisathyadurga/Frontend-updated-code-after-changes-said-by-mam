@@ -1,24 +1,12 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-/* Global Styles - Merged from both versions */
 body {
-  /* Applying font-sans from Tailwind base */
-  @apply m-0 font-sans;
-  /* Including the detailed font stack for fallback (from the incoming version) */
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
     "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
     sans-serif;
-  /* Including font smoothing properties */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 code {
-  /* Applying font-mono from Tailwind base */
-  @apply font-mono;
-  /* Including the detailed font stack for fallback (from the incoming version) */
   font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
     monospace;
 }

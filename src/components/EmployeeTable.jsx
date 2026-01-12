@@ -37,7 +37,8 @@ function EmployeeTable({ employees, selectedEmployees, onSelect }) {
               <td>{emp.salary}</td>
               <td>{emp.medical}</td>
               <td>{emp.insurance}</td>
-              <td>{emp.finalAmount}</td>
+              {/* MATH FIXED: Summing the fields */}
+              <td>{emp.salary + emp.medical + emp.insurance}</td>
             </tr>
           ))}
         </tbody>

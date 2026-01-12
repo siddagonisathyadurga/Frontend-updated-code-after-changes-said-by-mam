@@ -1,90 +1,67 @@
 import React, { useState, useEffect } from "react";
-import employeesData from "../data";
 
 function BillForm() {
-  const [employees] = useState(employeesData);
+  const [employees, setEmployees] = useState([]);
   const [selectedEmployees, setSelectedEmployees] = useState([]);
-  const [allBills, setAllBills] = useState([]);
   const [billNo, setBillNo] = useState("");
   const [billDate, setBillDate] = useState("");
 
   useEffect(() => {
-    const storedBills = JSON.parse(localStorage.getItem("bills")) || [];
-    setAllBills(storedBills);
+    fetch("http://localhost:8080/api/employees")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && Array.isArray(data)) setEmployees(data);
+      })
+      .catch((err) => console.error("Error fetching employees:", err));
   }, []);
 
-  const isEmployeeInBill = (personNo) => {
-    return allBills.some((bill) =>
-      bill.employees.some((emp) => emp.personNo === personNo)
-    );
-  };
-
-  const handleCheckbox = (personNo) => {
-    if (isEmployeeInBill(personNo)) {
-      alert(
-        "This employee is already included in a saved bill and cannot be selected again."
-      );
-      return;
-    }
-
-    if (selectedEmployees.includes(personNo)) {
-      setSelectedEmployees(selectedEmployees.filter((e) => e !== personNo));
-    } else {
-      setSelectedEmployees([...selectedEmployees, personNo]);
-    }
-  };
-
-  // HANDLER: Filters the input for Bill No in real-time
-  const handleBillNoChange = (e) => {
-    const input = e.target.value;
-    const numericInput = input.replace(/[^0-9]/g, "");
-    const limitedInput = numericInput.slice(0, 6);
-    setBillNo(limitedInput);
-  };
-
   const handleCreateBill = () => {
-    const billNoString = String(billNo).trim();
-
-    if (!billNoString || !billDate || selectedEmployees.length === 0) {
-      alert("Enter Bill No, Bill Date, and select employees");
+    if (!billNo || !billDate || selectedEmployees.length === 0) {
+      alert("Fill all fields and select employees");
       return;
     }
 
-    const selectedForBill = employees
-      .filter((e) => selectedEmployees.includes(e.personNo))
-      .map((e) => ({ ...e, billNo: billNoString, billDate }));
-
-    const newBill = {
-      billNo: billNoString,
-      billDate,
-      employees: selectedForBill,
+    const billRequest = {
+      billNo: String(billNo),
+      billDate: billDate,
+      employeeIds: selectedEmployees,
     };
 
-    const storedBills = JSON.parse(localStorage.getItem("bills")) || [];
-    const updatedBills = [...storedBills, newBill];
+    fetch("http://localhost:8080/api/employees/saveBill", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(billRequest),
+    }).then((res) => {
+      if (res.ok) {
+        alert("✅ Bill saved to Database!");
+        const selectedDetails = employees.filter((e) =>
+          selectedEmployees.includes(e.personNo)
+        );
 
-    localStorage.setItem("bills", JSON.stringify(updatedBills));
-    setAllBills(updatedBills);
+        const newBillEntry = {
+          billNo,
+          billDate,
+          employees: selectedDetails,
+          status: "Pending",
+          dvNo: "",
+          dvDate: "",
+        };
 
-    setSelectedEmployees([]);
-    setBillNo("");
-    setBillDate("");
-
-    alert("Bill added! Check the 'Bills & DV' tab to see it.");
+        const existingBills = JSON.parse(localStorage.getItem("bills")) || [];
+        localStorage.setItem(
+          "bills",
+          JSON.stringify([...existingBills, newBillEntry])
+        );
+        window.location.reload();
+      }
+    });
   };
 
-  // --- CALCULATE TOTAL FINAL AMOUNT ---
-  const totalFinalAmount = employees.reduce((sum, emp) => {
-    return sum + (emp.salary + emp.medical + emp.insurance);
-  }, 0);
-
-  // --- Styling Objects (omitted for brevity) ---
   const thStyle = {
     border: "1px solid #dee2e6",
     padding: "12px",
     backgroundColor: "#007bff",
     textAlign: "center",
-    fontWeight: "600",
     color: "white",
   };
   const tdStyle = {
@@ -92,77 +69,55 @@ function BillForm() {
     padding: "10px",
     textAlign: "center",
   };
-  const formGroupStyle = {
-    padding: "15px",
-    borderRadius: "8px",
-    backgroundColor: "#e9f7ef",
-    marginBottom: "20px",
-    display: "flex",
-    alignItems: "center",
-    gap: "20px",
-  };
-  const inputStyle = {
-    padding: "8px",
-    borderRadius: "4px",
-    border: "1px solid #ced4da",
-    marginLeft: "10px",
-  };
-  const buttonStyle = {
-    backgroundColor: "#28a745",
-    color: "white",
-    padding: "10px 20px",
-    border: "none",
-    borderRadius: "5px",
-    cursor: "pointer",
-    fontWeight: "bold",
-  };
-  const totalTdStyle = {
-    ...tdStyle,
-    fontWeight: "bold",
-    backgroundColor: "#e9f7ef",
-    color: "#007bff",
-    textAlign: "right",
-    borderTop: "3px double #007bff",
-  };
-  // -----------------------------------------------------
 
   return (
     <div>
-      <h2 style={{ fontSize: "1.8em", marginBottom: "20px", color: "#343a40" }}>
+      <h2 style={{ fontSize: "1.8em", marginBottom: "20px" }}>
         Employee Table
       </h2>
-      <div style={formGroupStyle}>
+      <div
+        style={{
+          padding: "15px",
+          backgroundColor: "#e9f7ef",
+          marginBottom: "20px",
+          display: "flex",
+          gap: "20px",
+          borderRadius: "8px",
+        }}
+      >
         <label>
-          Bill No:
+          Bill No:{" "}
           <input
             type="text"
             value={billNo}
-            onChange={handleBillNoChange}
-            style={inputStyle}
-            placeholder="Max 6 digits"
+            onChange={(e) => setBillNo(e.target.value)}
+            style={{ padding: "5px" }}
           />
         </label>
         <label>
-          Bill Date:
+          Bill Date:{" "}
           <input
             type="date"
             value={billDate}
             onChange={(e) => setBillDate(e.target.value)}
-            style={inputStyle}
+            style={{ padding: "5px" }}
           />
         </label>
-        <button style={buttonStyle} onClick={handleCreateBill}>
+        <button
+          style={{
+            backgroundColor: "#28a745",
+            color: "white",
+            padding: "8px 15px",
+            border: "none",
+            borderRadius: "5px",
+            cursor: "pointer",
+          }}
+          onClick={handleCreateBill}
+        >
           Add Bill
         </button>
       </div>
-
-      <table
-        style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
-        }}
-      >
+      <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
           <tr>
             <th style={thStyle}>Select</th>
@@ -175,68 +130,63 @@ function BillForm() {
           </tr>
         </thead>
         <tbody>
-          {employees.map((emp) => {
-            const finalAmount = emp.salary + emp.medical + emp.insurance;
-            const isInBill = isEmployeeInBill(emp.personNo);
-            const isSelected = selectedEmployees.includes(emp.personNo);
+          {employees.map((emp) => (
+            <tr key={emp.personNo}>
+              <td style={tdStyle}>
+                <input
+                  type="checkbox"
+                  checked={
+                    selectedEmployees.includes(emp.personNo) ||
+                    emp.status === "BILL GENERATED"
+                  }
+                  disabled={emp.status === "BILL GENERATED"}
+                  onChange={() =>
+                    setSelectedEmployees((prev) =>
+                      prev.includes(emp.personNo)
+                        ? prev.filter((p) => p !== emp.personNo)
+                        : [...prev, emp.personNo]
+                    )
+                  }
+                />
+              </td>
+              <td style={tdStyle}>{emp.personNo}</td>
+              <td style={tdStyle}>{emp.name}</td>
+              <td style={tdStyle}>{emp.salary}</td>
+              <td style={tdStyle}>{emp.medical}</td>
+              <td style={tdStyle}>{emp.insurance}</td>
+              <td style={{ ...tdStyle, fontWeight: "bold", color: "#28a745" }}>
+                {Number(emp.salary) +
+                  Number(emp.medical) +
+                  Number(emp.insurance)}
+              </td>
+            </tr>
+          ))}
 
-            let rowColor = "white";
-            if (isInBill) {
-              rowColor = "#f0f0f0";
-            } else if (isSelected) {
-              rowColor = "#fff3cd";
-            }
-
-            return (
-              <tr key={emp.personNo} style={{ backgroundColor: rowColor }}>
-                <td style={tdStyle}>
-                  <input
-                    type="checkbox"
-                    checked={isSelected || isInBill}
-                    disabled={isInBill}
-                    onChange={() => handleCheckbox(emp.personNo)}
-                  />
-                </td>
-                <td style={tdStyle}>{emp.personNo}</td>
-                <td style={tdStyle}>{emp.name}</td>
-                <td style={{ ...tdStyle, textAlign: "right" }}>{emp.salary}</td>
-                <td style={{ ...tdStyle, textAlign: "right" }}>
-                  {emp.medical}
-                </td>
-                <td style={{ ...tdStyle, textAlign: "right" }}>
-                  {emp.insurance}
-                </td>
-                <td
-                  style={{
-                    ...tdStyle,
-                    textAlign: "right",
-                    fontWeight: "bold",
-                    color: "#28a745",
-                  }}
-                >
-                  {finalAmount}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-        {/* NEW TOTAL ROW */}
-        <tfoot>
+          {/* TOTAL ROW - Only Final Amount calculated */}
           <tr>
             <td
               colSpan="6"
               style={{
-                ...totalTdStyle,
-                textAlign: "left",
-                color: "#343a40",
-                backgroundColor: "#f9f9f9",
+                ...tdStyle,
+                fontWeight: "bold",
+                textAlign: "right",
+                paddingRight: "30px",
               }}
             >
-              Total Final Amount:
+              Total Final Amount
             </td>
-            <td style={totalTdStyle}>{totalFinalAmount}</td>
+            <td style={{ ...tdStyle, fontWeight: "bold", color: "#28a745" }}>
+              {employees.reduce(
+                (acc, emp) =>
+                  acc +
+                  (Number(emp.salary || 0) +
+                    Number(emp.medical || 0) +
+                    Number(emp.insurance || 0)),
+                0
+              )}
+            </td>
           </tr>
-        </tfoot>
+        </tbody>
       </table>
     </div>
   );
