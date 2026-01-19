@@ -15,7 +15,38 @@ function BillForm() {
       .catch((err) => console.error("Error fetching employees:", err));
   }, []);
 
+  // NEW: Restriction logic for Bill Number (Numeric only, max 7)
+  const handleBillNoChange = (e) => {
+    const value = e.target.value;
+    // Only allow digits 0-9 and cap at 7 characters
+    const numericValue = value.replace(/[^0-9]/g, "").slice(0, 7);
+    setBillNo(numericValue);
+  };
+
+  const selectedTotalAmount = employees
+    .filter((emp) => selectedEmployees.includes(emp.personNo))
+    .reduce((acc, emp) => 
+      acc + (Number(emp.salary || 0) + Number(emp.medical || 0) + Number(emp.insurance || 0)), 0
+    );
+
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      const availableEmployees = employees
+        .filter(emp => emp.status !== "BILL GENERATED")
+        .map(emp => emp.personNo);
+      setSelectedEmployees(availableEmployees);
+    } else {
+      setSelectedEmployees([]);
+    }
+  };
+
   const handleCreateBill = () => {
+    // NEW: Validation for Bill Number length (3 to 7 characters)
+    if (billNo.length < 3) {
+      alert("Bill Number must be at least 3 digits.");
+      return;
+    }
+
     if (!billNo || !billDate || selectedEmployees.length === 0) {
       alert("Fill all fields and select employees");
       return;
@@ -72,9 +103,6 @@ function BillForm() {
 
   return (
     <div>
-      <h2 style={{ fontSize: "1.8em", marginBottom: "20px" }}>
-        Employee Table
-      </h2>
       <div
         style={{
           padding: "15px",
@@ -90,7 +118,8 @@ function BillForm() {
           <input
             type="text"
             value={billNo}
-            onChange={(e) => setBillNo(e.target.value)}
+            // UPDATED: Using new handler for numeric-only restriction
+            onChange={handleBillNoChange}
             style={{ padding: "5px" }}
           />
         </label>
@@ -103,6 +132,23 @@ function BillForm() {
             style={{ padding: "5px" }}
           />
         </label>
+
+        <label style={{ marginLeft: "10px" }}>
+          Bill Amount:{" "}
+          <input
+            type="text"
+            readOnly
+            value={selectedTotalAmount}
+            style={{ 
+              padding: "5px", 
+              width: "120px", 
+              fontWeight: "bold", 
+              backgroundColor: "#f8f9fa",
+              border: "1px solid #ced4da" 
+            }}
+          />
+        </label>
+
         <button
           style={{
             backgroundColor: "#28a745",
@@ -110,9 +156,10 @@ function BillForm() {
             padding: "8px 15px",
             border: "none",
             borderRadius: "5px",
-            cursor: "pointer",
+            cursor: selectedEmployees.length === 0 ? "not-allowed" : "pointer",
           }}
           onClick={handleCreateBill}
+          disabled={selectedEmployees.length === 0}
         >
           Add Bill
         </button>
@@ -120,7 +167,20 @@ function BillForm() {
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
           <tr>
-            <th style={thStyle}>Select</th>
+            <th style={thStyle}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "5px" }}>
+                <input 
+                  type="checkbox" 
+                  onChange={handleSelectAll}
+                  checked={
+                    selectedEmployees.length > 0 && 
+                    selectedEmployees.length === employees.filter(emp => emp.status !== "BILL GENERATED").length
+                  }
+                  style={{ cursor: "pointer" }}
+                />
+                <span>Select All</span>
+              </div>
+            </th>
             <th style={thStyle}>Person No</th>
             <th style={thStyle}>Name</th>
             <th style={thStyle}>Salary</th>
@@ -162,7 +222,6 @@ function BillForm() {
             </tr>
           ))}
 
-          {/* TOTAL ROW - Only Final Amount calculated */}
           <tr>
             <td
               colSpan="6"

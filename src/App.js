@@ -35,20 +35,20 @@ function App() {
           paddingBottom: "10px",
         }}
       >
-        Salary Bill System
+        AD Bill System
       </h1>
       <div style={{ marginBottom: "30px" }}>
         <button
           onClick={() => setPage("billForm")}
           style={buttonStyle(page === "billForm")}
         >
-          Employee Table
+          ADD BILL
         </button>
         <button
           onClick={() => setPage("billTable")}
           style={buttonStyle(page === "billTable")}
         >
-          Bills & DV
+          ADD DV 
         </button>
       </div>
       {page === "billForm" && <BillForm />}
